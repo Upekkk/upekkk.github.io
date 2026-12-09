@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>AniList Wrapped — Year in Anime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --text: #f7f7fa;
+    --muted: rgba(247, 247, 250, 0.64);
+    --faint: rgba(247, 247, 250, 0.36);
+    --glass: rgba(255, 255, 255, 0.055);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-hi: rgba(255, 255, 255, 0.38);
+    --red: #ff453a;
+    --green: #30d158;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --display: 'Bricolage Grotesque', 'Inter', sans-serif;
+    --serif: 'Instrument Serif', Georgia, serif;
+  }
+
+  /* Per-slide dynamic palettes */
+  body[data-theme="intro"]        { --theme-a: #a855f7; --theme-b: #ec4899; --theme-c: #06b6d4; }
+  body[data-theme="shows"]        { --theme-a: #ff3b82; --theme-b: #ff7a18; --theme-c: #ffd166; }
+  body[data-theme="hours"]        { --theme-a: #00d2ff; --theme-b: #3a7bd5; --theme-c: #8b5cf6; }
+  body[data-theme="monthly"]      { --theme-a: #10b981; --theme-b: #06b6d4; --theme-c: #3b82f6; }
+  body[data-theme="score"]        { --theme-a: #f43f5e; --theme-b: #a855f7; --theme-c: #fb923c; }
+  body[data-theme="topshow"]      { --theme-a: #fbbf24; --theme-b: #f97316; --theme-c: #ef4444; }
+  body[data-theme="top5"]         { --theme-a: #ec4899; --theme-b: #8b5cf6; --theme-c: #38bdf8; }
+  body[data-theme="genres"]       { --theme-a: #22c55e; --theme-b: #14b8a6; --theme-c: #a3e635; }
+  body[data-theme="studios"]      { --theme-a: #f97316; --theme-b: #ef4444; --theme-c: #ec4899; }
+  body[data-theme="longest"]      { --theme-a: #6366f1; --theme-b: #06b6d4; --theme-c: #a855f7; }
+  body[data-theme="persona"]      { --theme-a: #c084fc; --theme-b: #f472b6; --theme-c: #22d3ee; }
+  body[data-theme="final"]        { --theme-a: #a855f7; --theme-b: #ec4899; --theme-c: #06b6d4; }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    color: var(--text);
+    background: #06070c;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Layered Atmospheric Background ---------- */
+  .bg {
+    position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.03), transparent 60%), #06070c;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.58;
+    will-change: transform, background-color;
+    transition: background-color 1.1s var(--ease);
+  }
+  .orb-a { width: 620px; height: 620px; top: -220px; left: -180px;
+           background-color: var(--theme-a); animation: floatA 20s ease-in-out infinite; }
+  .orb-b { width: 560px; height: 560px; bottom: -220px; right: -180px;
+           background-color: var(--theme-b); opacity: 0.52; animation: floatB 26s ease-in-out infinite; }
+  .orb-c { width: 440px; height: 440px; top: 38%; left: 52%;
+           background-color: var(--theme-c); opacity: 0.3; animation: floatC 30s ease-in-out infinite; }
+
+  @keyframes floatA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(80px,95px) scale(1.16); } }
+  @keyframes floatB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-85px,-65px) scale(1.12); } }
+  @keyframes floatC { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-55px,75px) scale(1.24); } }
+
+  /* Subtle kinetic grid & film grain */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 30%, transparent 100%);
+  }
+  .bg-grain {
+    position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Landing Banner Slideshow */
+  .hero-slideshow {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    transition: opacity 0.6s var(--ease);
+  }
+  .hero-slideshow.hide { opacity: 0; }
+  .hero-slide-layer {
+    position: absolute; inset: -24px;
+    background-size: cover; background-position: center;
+    opacity: 0; transition: opacity 1.5s ease-in-out;
+    filter: saturate(1.2) brightness(0.5);
+    animation: kenBurns 18s ease-in-out infinite alternate;
+    will-change: opacity, transform;
+  }
+  .hero-slide-layer.active { opacity: 0.72; }
+  .hero-slideshow-scrim {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, rgba(168,85,247,0.18), transparent 70%),
+      linear-gradient(180deg, rgba(6,7,12,0.58) 0%, rgba(6,7,12,0.72) 45%, rgba(6,7,12,0.94) 100%);
+  }
+  @keyframes kenBurns {
+    0% { transform: scale(1.02) translate(0, 0); }
+    100% { transform: scale(1.1) translate(-1.5%, -1%); }
+  }
+  .now-showing-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    color: rgba(247,247,250,0.82); padding: 6px 13px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(0,0,0,0.42);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .now-showing-pill strong { color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- Landing ---------- */
+  .landing {
+    max-width: 960px; margin: 0 auto; padding: 48px 20px 80px;
+    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  }
+  .landing.hide { opacity: 0; transform: scale(0.96); pointer-events: none; }
+
+  .landing-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  .eyebrow .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 12px var(--green); animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+
+  .hero-header { margin-bottom: 30px; }
+
+  h1 {
+    margin: 0 0 12px; font-family: var(--display);
+    font-size: clamp(2.5rem, 6.5vw, 4.1rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.96;
+  }
+  h1 .serif-accent {
+    font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: 1.08em;
+    background: linear-gradient(120deg, #fff 0%, #c084fc 35%, #ec4899 68%, #22d3ee 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: h1Shimmer 5s linear infinite;
+    padding-right: 0.08em;
+  }
+  @keyframes h1Shimmer { to { background-position: 200% center; } }
+
+  .subtitle {
+    margin: 0; max-width: 580px; font-size: 1.02rem; color: var(--muted); letter-spacing: -0.01em;
+  }
+
+  .panel {
+    position: relative; border-radius: 28px; border: 1px solid var(--glass-border);
+    background: linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.025) 55%, rgba(255,255,255,0.045) 100%);
+    backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+    box-shadow: 0 28px 70px -20px rgba(0,0,0,0.75), inset 0 1px 0 0 rgba(255,255,255,0.22);
+    padding: 26px; margin-bottom: 24px;
+  }
+
+  .field-label {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 12px;
+  }
+  .field-label span {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  }
+  .hint { font-size: 0.76rem; color: var(--faint); }
+
+  .input-row { display: flex; gap: 12px; align-items: stretch; }
+
+  #usernameInput {
+    flex: 1; min-width: 0; padding: 15px 18px; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.45); color: var(--text);
+    font-family: var(--font); font-size: 1rem; outline: none;
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease);
+    box-shadow: inset 0 2px 12px rgba(0,0,0,0.5);
+  }
+  #usernameInput::placeholder { color: rgba(247,247,250,0.28); }
+  #usernameInput:focus {
+    border-color: rgba(168,85,247,0.75); background: rgba(0,0,0,0.62);
+    box-shadow: inset 0 2px 12px rgba(0,0,0,0.5), 0 0 0 4px rgba(168,85,247,0.18);
+  }
+
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 24px; border-radius: 999px; border: none; font-family: inherit;
+    font-size: 0.94rem; font-weight: 600; letter-spacing: -0.01em; color: #fff; cursor: pointer;
+    overflow: hidden; white-space: nowrap;
+    transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), filter 0.24s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #06b6d4 100%);
+    background-size: 200% 200%;
+    box-shadow: 0 12px 32px -8px rgba(168,85,247,0.65), inset 0 1px 0 rgba(255,255,255,0.35);
+    animation: btnGradient 5s ease infinite;
+  }
+  @keyframes btnGradient { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  .btn-primary::after {
+    content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.4), transparent);
+    transform: skewX(-18deg); transition: left 0.7s var(--ease);
+  }
+  .btn-primary:hover::after { left: 140%; }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .btn:active { transform: translateY(0) scale(0.975); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; filter: grayscale(0.3); }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border);
+    color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.14); }
+
+  .quick-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .quick-pills { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .quick-label { font-size: 0.76rem; color: var(--faint); font-weight: 600; margin-right: 2px; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 13px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+    color: rgba(247,247,250,0.85); font-family: inherit; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .chip:hover { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.28); transform: translateY(-1px); }
+  .chip.demo-chip {
+    background: rgba(168,85,247,0.16); border-color: rgba(168,85,247,0.4); color: #e9d5ff;
+  }
+  .chip.demo-chip:hover { background: rgba(168,85,247,0.28); }
+
+  .status { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 0.86rem; color: var(--muted); min-height: 20px; }
+  .status.success { color: var(--green); }
+  .status.error { color: var(--red); }
+
+  /* Feature Preview Grid on Landing */
+  .preview-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px;
+  }
+  .preview-card {
+    border-radius: 20px; padding: 18px 16px;
+    border: 1px solid rgba(255,255,255,0.09);
+    background: rgba(255,255,255,0.035);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .preview-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.2); }
+  .preview-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px; font-size: 1rem;
+    background: linear-gradient(135deg, rgba(168,85,247,0.25), rgba(236,72,153,0.25));
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .preview-title { font-family: var(--display); font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+  .preview-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+
+  /* ---------- Story Player ---------- */
+  .story {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column;
+    padding: 16px 18px 18px; opacity: 0;
+    transition: opacity 0.45s var(--ease);
+    overflow: hidden;
+  }
+  .story.visible { opacity: 1; }
+  .story[hidden] { display: none; }
+
+  /* Dynamic themed anime banner backdrop inside story */
+  .story-backdrop {
+    position: absolute; inset: -24px; z-index: 0; pointer-events: none;
+    background-size: cover; background-position: center;
+    filter: blur(2px) saturate(1.25) brightness(0.46);
+    opacity: 0; transition: opacity 0.75s var(--ease);
+    animation: kenBurns 20s ease-in-out infinite alternate;
+  }
+  .story-backdrop.show { opacity: 1; }
+  .story-backdrop-scrim {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--theme-a) 22%, transparent), transparent 68%),
+      linear-gradient(180deg, rgba(6,7,12,0.52) 0%, rgba(6,7,12,0.7) 52%, rgba(6,7,12,0.92) 100%);
+  }
+  .story-banner-tag {
+    position: relative; z-index: 15; margin: 6px auto 0;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: 0.7rem; font-weight: 600; color: rgba(255,255,255,0.72);
+    max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .story-banner-tag[hidden] { display: none; }
+
+  .story-hud {
+    position: relative; z-index: 20; flex-shrink: 0;
+    max-width: 680px; width: 100%; margin: 0 auto;
+  }
+
+  .story-progress { display: flex; gap: 5px; margin-bottom: 12px; }
+  .progress-seg {
+    flex: 1; height: 3.5px; border-radius: 999px; background: rgba(255,255,255,0.18);
+    overflow: hidden; cursor: pointer; transition: height 0.2s var(--ease);
+  }
+  .progress-seg:hover { height: 5px; }
+  .progress-seg .fill { height: 100%; width: 0%; border-radius: 999px; }
+  .progress-seg.done .fill { width: 100%; background: rgba(255,255,255,0.88); }
+  .progress-seg.active .fill {
+    width: 100%;
+    background: linear-gradient(90deg, var(--theme-a), var(--theme-b), var(--theme-c));
+    box-shadow: 0 0 12px var(--theme-a);
+    transform-origin: left center;
+    animation: segFill var(--slide-dur, 7s) linear forwards;
+  }
+  .story.paused .progress-seg.active .fill { animation-play-state: paused; }
+  @keyframes segFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .story-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .story-user-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 12px 5px 5px; border-radius: 999px;
+    background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.92);
+  }
+  .story-user-pill img {
+    width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: #1a1b22;
+  }
+  .story-year-tag {
+    font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85);
+  }
+
+  .story-controls { display: flex; align-items: center; gap: 8px; }
+  .hud-btn {
+    height: 34px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(0,0,0,0.42);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    color: #fff; font-family: inherit; font-size: 0.76rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .hud-btn:hover { background: rgba(255,255,255,0.16); transform: scale(1.04); }
+  .hud-btn.icon-only { width: 34px; padding: 0; font-size: 18px; }
+
+  .story-stage {
+    position: relative; flex: 1; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  /* Subtle desktop side nav arrows */
+  .nav-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(0,0,0,0.38); color: rgba(255,255,255,0.85);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 25;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: background 0.2s, transform 0.2s, opacity 0.2s;
+  }
+  .nav-arrow:hover { background: rgba(255,255,255,0.16); transform: translateY(-50%) scale(1.06); }
+  .nav-arrow.prev { left: 12px; }
+  .nav-arrow.next { right: 12px; }
+  .nav-arrow[hidden] { display: none; }
+
+  .story-slides {
+    position: relative; width: 100%; max-width: 520px;
+    height: 100%; max-height: 820px; margin: 0 auto;
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px 8px; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.45s var(--ease), visibility 0.45s;
+    overflow-y: auto; scrollbar-width: none;
+  }
+  .slide::-webkit-scrollbar { display: none; }
+  .slide.active { opacity: 1; visibility: visible; pointer-events: auto; z-index: 2; }
+
+  .slide-inner {
+    width: 100%; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; padding: 12px 6px;
+  }
+
+  .slide .anim { opacity: 0; transform: translateY(24px); }
+  .slide.active .anim { animation: animIn 0.7s var(--ease) both; animation-delay: var(--d, 0s); }
+  @keyframes animIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  .slide .anim-pop { opacity: 0; transform: scale(0.66); }
+  .slide.active .anim-pop { animation: animPop 0.8s var(--ease-bounce) both; animation-delay: var(--d, 0s); }
+  @keyframes animPop { from { opacity: 0; transform: scale(0.66); } to { opacity: 1; transform: scale(1); } }
+
+  /* ---------- Slide Typography & Elements ---------- */
+  .wrapped-mark {
+    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(255,255,255,0.75); margin-bottom: 4px;
+  }
+  .wrapped-title {
+    margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: clamp(4.2rem, 18vw, 7.2rem); letter-spacing: -0.04em; line-height: 0.85;
+    background: linear-gradient(120deg, #fff 0%, #c084fc 38%, #ec4899 70%, #22d3ee 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: h1Shimmer 5s linear infinite; padding-right: 0.1em;
+  }
+  .wrapped-year {
+    margin-top: 6px; font-family: var(--display); font-weight: 800;
+    font-size: clamp(1.7rem, 7vw, 2.7rem); letter-spacing: -0.02em;
+    color: #67e8f9; font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 32px rgba(34,211,238,0.5);
+  }
+  .wrapped-since {
+    margin-top: 6px; font-size: 0.74rem; color: rgba(255,255,255,0.6);
+    letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700;
+  }
+
+  .avatar-wrap {
+    position: relative; margin-top: 22px; width: 152px; height: 152px;
+    border-radius: 50%; padding: 4px;
+    background: conic-gradient(from 0deg, var(--theme-a), var(--theme-b), var(--theme-c), var(--theme-a));
+    box-shadow: 0 0 55px 6px var(--theme-a), 0 20px 55px -10px rgba(0,0,0,0.9);
+    animation: avatarFloat 3.4s ease-in-out infinite;
+  }
+  .avatar-wrap::before {
+    content: ""; position: absolute; inset: -14px; border-radius: 50%;
+    background: conic-gradient(from 180deg, var(--theme-b), var(--theme-c), var(--theme-a), var(--theme-b));
+    filter: blur(20px); opacity: 0.55; z-index: -1;
+    animation: spinSlow 8s linear infinite;
+  }
+  @keyframes avatarFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  .wrapped-avatar {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+    border: 3px solid #06070c; background: #1a1b22;
+  }
+  .wrapped-user {
+    margin-top: 14px; font-family: var(--display); font-weight: 800;
+    font-size: 1.25rem; color: #fff; letter-spacing: -0.015em;
+  }
+  .wrapped-hint {
+    margin-top: 22px; font-size: 0.74rem; color: rgba(255,255,255,0.62);
+    letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;
+    animation: hintPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes hintPulse { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+  .eyebrow-slide {
+    display: inline-block; padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; color: rgba(255,255,255,0.85); margin-bottom: 6px;
+  }
+
+  .lead {
+    font-size: clamp(0.95rem, 3.2vw, 1.15rem); font-weight: 500;
+    color: rgba(255,255,255,0.78); margin: 4px 0;
+  }
+
+  /* Spotify-inspired Kinetic Number Lockups */
+  .num-stage {
+    position: relative; display: inline-flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 18px 28px; margin: 6px 0;
+  }
+  .num-halo {
+    position: absolute; width: 230px; height: 230px; border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,0.18);
+    box-shadow: 0 0 60px -15px var(--theme-a), inset 0 0 40px -15px var(--theme-b);
+    animation: spinSlow 24s linear infinite; pointer-events: none;
+  }
+  .num-halo::after {
+    content: ""; position: absolute; inset: 16px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.12);
+  }
+  .hero-num-wrap {
+    position: relative; display: inline-block; line-height: 0.86;
+    transition: transform 0.35s var(--ease-bounce);
+  }
+  .hero-num-wrap.landed { animation: numLand 0.45s var(--ease-bounce); }
+  @keyframes numLand { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1); } }
+
+  .hero-num-echo {
+    position: absolute; inset: 0;
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(5rem, 25vw, 9.8rem); letter-spacing: -0.06em; line-height: 0.86;
+    font-variant-numeric: tabular-nums;
+    color: transparent;
+    -webkit-text-stroke: 2px color-mix(in srgb, var(--theme-a) 65%, #fff);
+    transform: translate(7px, 7px);
+    opacity: 0.42; pointer-events: none; user-select: none;
+  }
+  .hero-num {
+    position: relative; z-index: 1;
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(5rem, 25vw, 9.8rem); letter-spacing: -0.06em; line-height: 0.86;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(175deg, #ffffff 15%, color-mix(in srgb, var(--theme-a) 45%, #fff) 65%, var(--theme-b) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 12px 32px rgba(0,0,0,0.65));
+  }
+  .num-sticker {
+    position: relative; z-index: 3;
+    margin-top: 10px; padding: 6px 15px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--theme-c), var(--theme-a));
+    color: #06070c; font-family: var(--display); font-weight: 800;
+    font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+    transform: rotate(-3deg);
+    box-shadow: 0 10px 24px -6px rgba(0,0,0,0.7), 0 0 20px -4px var(--theme-c);
+  }
+
+  /* Kinetic Equalizer Bars for Hours */
+  .eq-bars {
+    display: flex; align-items: flex-end; justify-content: center; gap: 5px;
+    height: 36px; margin-top: 12px;
+  }
+  .eq-bar {
+    width: 5px; border-radius: 999px;
+    background: linear-gradient(180deg, #fff, var(--theme-a));
+    opacity: 0.82;
+    animation: eqPulse 1.2s ease-in-out infinite alternate;
+    animation-delay: var(--eqd, 0s);
+  }
+  @keyframes eqPulse { 0% { height: 22%; opacity: 0.45; } 100% { height: 100%; opacity: 1; } }
+
+  /* Radial Score Gauge */
+  .score-gauge {
+    position: relative; width: 226px; height: 226px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 4px 0;
+  }
+  .score-ring-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transform: rotate(-90deg); pointer-events: none;
+  }
+  .score-ring-bg {
+    fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 10;
+  }
+  .score-ring-fill {
+    fill: none; stroke: url(#scoreGrad); stroke-width: 10; stroke-linecap: round;
+    stroke-dasharray: 565.48;
+    stroke-dashoffset: 565.48;
+    transition: stroke-dashoffset 1.35s var(--ease) 0.25s;
+    filter: drop-shadow(0 0 12px var(--theme-a));
+  }
+  .slide.active .score-ring-fill {
+    stroke-dashoffset: var(--ring-offset, 565.48);
+  }
+
+  .hero-unit {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(1.25rem, 4.8vw, 1.75rem); letter-spacing: -0.02em;
+    color: rgba(255,255,255,0.94);
+  }
+  .subline {
+    margin-top: 14px; font-size: clamp(0.9rem, 3vw, 1.02rem);
+    color: rgba(255,255,255,0.72); max-width: 360px; line-height: 1.5;
+  }
+  .subline strong { color: #fff; font-weight: 700; }
+
+  .stat-pill-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    margin-top: 16px; max-width: 400px;
+  }
+  .stat-pill {
+    padding: 8px 14px; border-radius: 14px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.9);
+    backdrop-filter: blur(12px);
+  }
+  .stat-pill strong { color: #fff; font-weight: 800; }
+
+  .big-word {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(2.5rem, 12vw, 4.3rem); letter-spacing: -0.045em; line-height: 0.96;
+    background: linear-gradient(135deg, #fff 0%, var(--theme-a) 90%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding: 6px 4px; word-break: break-word; max-width: 100%;
+    filter: drop-shadow(0 0 28px var(--theme-a));
+  }
+
+  /* Monthly Rhythm Bar Chart */
+  .month-chart {
+    display: flex; align-items: flex-end; gap: 6px;
+    height: 165px; width: 100%; max-width: 410px;
+    margin: 18px auto 6px; padding: 24px 10px 8px;
+    border-radius: 20px; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+  }
+  .month-col {
+    flex: 1; height: 100%; display: flex; flex-direction: column;
+    justify-content: flex-end; align-items: center; gap: 6px;
+  }
+  .month-bar {
+    width: 100%; border-radius: 6px 6px 3px 3px; min-height: 4px;
+    position: relative; transform-origin: bottom; transform: scaleY(0); opacity: 0;
+    background: rgba(255,255,255,0.22);
+  }
+  .month-bar.peak {
+    background: linear-gradient(180deg, #fff 0%, var(--theme-a) 100%);
+    box-shadow: 0 0 18px var(--theme-a);
+  }
+  .slide.active .month-bar { animation: barGrow 0.75s var(--ease-bounce) both; animation-delay: var(--d, 0s); }
+  @keyframes barGrow { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+  .month-val {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    font-family: var(--display); font-size: 0.66rem; font-weight: 800;
+    color: rgba(255,255,255,0.85); font-variant-numeric: tabular-nums;
+  }
+  .month-lbl {
+    font-size: 0.64rem; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase;
+  }
+  .month-col.is-peak .month-lbl { color: #fff; }
+
+  /* Featured Poster Card (Top Rated & Longest) */
+  .feature-poster-wrap {
+    position: relative; margin-top: 10px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .feature-poster {
+    width: 158px; height: 224px; border-radius: 18px; object-fit: cover;
+    box-shadow: 0 24px 55px -10px rgba(0,0,0,0.9), 0 0 40px -6px var(--theme-a);
+    border: 1.5px solid rgba(255,255,255,0.26);
+    background: rgba(255,255,255,0.06);
+  }
+  .feature-badge {
+    margin-top: -16px; position: relative; z-index: 2;
+    padding: 6px 16px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--theme-a), var(--theme-b));
+    box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+    font-family: var(--display); font-weight: 800; font-size: 0.96rem; color: #fff;
+  }
+  .feature-title {
+    margin-top: 14px; font-family: var(--display); font-weight: 800;
+    font-size: clamp(1.25rem, 4.5vw, 1.65rem); line-height: 1.18;
+    max-width: 390px; color: #fff;
+  }
+  .feature-meta {
+    margin-top: 6px; font-size: 0.84rem; color: rgba(255,255,255,0.68);
+  }
+
+  /* Top 5 Hall of Fame List */
+  .top5-list {
+    width: 100%; max-width: 410px; margin-top: 12px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .top5-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 12px; border-radius: 16px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(14px); text-align: left;
+    opacity: 0; transform: translateX(-14px);
+  }
+  .slide.active .top5-item { animation: rowSlide 0.55s var(--ease) both; animation-delay: var(--d, 0s); }
+  @keyframes rowSlide { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+  .top5-rank {
+    font-family: var(--display); font-weight: 800; font-size: 1.1rem;
+    width: 24px; text-align: center; color: var(--theme-a); flex-shrink: 0;
+  }
+  .top5-item:first-child { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.22); }
+  .top5-cover {
+    width: 38px; height: 54px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+  }
+  .top5-info { flex: 1; min-width: 0; }
+  .top5-title {
+    font-family: var(--display); font-weight: 700; font-size: 0.9rem; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .top5-sub { font-size: 0.74rem; color: rgba(255,255,255,0.58); margin-top: 2px; }
+  .top5-score {
+    font-family: var(--display); font-weight: 800; font-size: 0.95rem;
+    color: #fff; flex-shrink: 0; font-variant-numeric: tabular-nums;
+  }
+
+  /* Ranked Bars (Genres / Studios) */
+  .ranked {
+    display: flex; flex-direction: column; gap: 12px;
+    width: 100%; max-width: 390px; margin-top: 14px;
+  }
+  .ranked-row { opacity: 0; transform: translateX(-12px); text-align: left; }
+  .slide.active .ranked-row { animation: rowSlide 0.6s var(--ease) both; animation-delay: var(--d, 0s); }
+  .ranked-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .ranked-name { font-family: var(--display); font-weight: 700; font-size: 0.96rem; color: #fff; }
+  .ranked-value { font-family: var(--display); font-weight: 700; font-size: 0.82rem; color: rgba(255,255,255,0.68); font-variant-numeric: tabular-nums; }
+  .ranked-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+  .ranked-fill {
+    height: 100%; border-radius: 999px; width: 0;
+    background: linear-gradient(90deg, var(--theme-a), var(--theme-b));
+    box-shadow: 0 0 12px var(--theme-a);
+    transition: width 1s var(--ease) 0.3s;
+  }
+  .slide.active .ranked-fill { width: var(--w, 0%); }
+
+  /* Format pills */
+  .format-list { width: 100%; max-width: 380px; margin: 14px auto 0; display: flex; flex-direction: column; gap: 9px; }
+  .format-row { display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateX(-12px); }
+  .slide.active .format-row { animation: rowSlide 0.6s var(--ease) both; animation-delay: var(--d, 0s); }
+  .format-name { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.9); min-width: 78px; text-align: left; }
+  .format-track { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.09); overflow: hidden; }
+  .format-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--theme-a), var(--theme-b)); transition: width 0.9s var(--ease) 0.25s; }
+  .slide.active .format-fill { width: var(--w, 0%); }
+  .format-count { font-family: var(--display); font-size: 0.78rem; font-weight: 700; color: rgba(255,255,255,0.75); min-width: 24px; text-align: right; }
+
+  /* Hot Take / Score Callout */
+  .hottake-box {
+    margin-top: 16px; width: 100%; max-width: 380px;
+    padding: 14px 16px; border-radius: 18px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    text-align: left;
+  }
+  .hottake-kicker {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--theme-c); margin-bottom: 4px;
+  }
+  .hottake-title { font-family: var(--display); font-weight: 700; font-size: 0.95rem; color: #fff; }
+  .hottake-diff { font-size: 0.8rem; color: rgba(255,255,255,0.72); margin-top: 3px; }
+
+  /* Persona Card */
+  .persona-card {
+    width: 100%; max-width: 390px; margin-top: 10px;
+    padding: 28px 22px; border-radius: 26px;
+    background: linear-gradient(155deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 100%);
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 28px 65px -16px rgba(0,0,0,0.85), 0 0 50px -12px var(--theme-a);
+    position: relative; overflow: hidden;
+  }
+  .persona-orb {
+    width: 82px; height: 82px; margin: 0 auto 14px; border-radius: 50%;
+    background: conic-gradient(from 40deg, var(--theme-a), var(--theme-b), var(--theme-c), var(--theme-a));
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    box-shadow: 0 0 36px var(--theme-a);
+  }
+  .persona-name {
+    font-family: var(--serif); font-style: italic; font-size: 2.35rem; line-height: 1;
+    color: #fff; margin-bottom: 10px;
+  }
+  .persona-desc { font-size: 0.9rem; color: rgba(255,255,255,0.78); line-height: 1.5; margin-bottom: 16px; }
+  .persona-traits { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .trait-pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.16); color: #fff;
+  }
+
+  /* Final Share Card */
+  .final-card {
+    width: 100%; max-width: 400px; padding: 24px 20px 18px; border-radius: 24px;
+    background: linear-gradient(165deg, #1b1d2b 0%, #0d0e15 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 30px 75px -18px rgba(0,0,0,0.92), inset 0 1px 0 rgba(255,255,255,0.16);
+    text-align: left; position: relative; overflow: hidden;
+  }
+  .final-card::before {
+    content: ""; position: absolute; top: -80px; right: -70px; width: 230px; height: 230px;
+    background: radial-gradient(circle, rgba(236,72,153,0.36), transparent 70%); pointer-events: none;
+  }
+  .final-card::after {
+    content: ""; position: absolute; bottom: -90px; left: -70px; width: 230px; height: 230px;
+    background: radial-gradient(circle, rgba(6,182,212,0.32), transparent 70%); pointer-events: none;
+  }
+  .fc-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px;
+    position: relative; z-index: 1;
+  }
+  .fc-profile { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .fc-avatar {
+    width: 50px; height: 50px; border-radius: 50%; object-fit: cover;
+    border: 2px solid rgba(255,255,255,0.25); flex-shrink: 0; background: rgba(255,255,255,0.05);
+  }
+  .fc-name { font-family: var(--display); font-size: 1.05rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fc-year { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .fc-persona-tag {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+    background: rgba(168,85,247,0.24); border: 1px solid rgba(168,85,247,0.45); color: #f3e8ff;
+    white-space: nowrap;
+  }
+
+  .fc-posters {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-bottom: 14px; position: relative; z-index: 1;
+  }
+  .fc-poster-slot {
+    position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 3/4;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  }
+  .fc-poster-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fc-poster-num {
+    position: absolute; top: 5px; left: 5px; width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(0,0,0,0.72); font-family: var(--display); font-size: 0.68rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; color: #fff;
+  }
+
+  .fc-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; position: relative; z-index: 1; }
+  .fc-stat {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 10px 6px; text-align: center;
+  }
+  .fc-stat-num { font-family: var(--display); font-size: 1.38rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .fc-stat-num.a1 { background: linear-gradient(135deg, #ec4899, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .fc-stat-num.a2 { background: linear-gradient(135deg, #22d3ee, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .fc-stat-num.a3 { background: linear-gradient(135deg, #fbbf24, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .fc-stat-label { margin-top: 4px; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+  .fc-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.82rem; position: relative; z-index: 1;
+  }
+  .fc-row:last-of-type { border-bottom: none; }
+  .fc-label { color: var(--muted); font-weight: 500; font-size: 0.76rem; }
+  .fc-value { color: #fff; font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+
+  .fc-footer {
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--faint);
+    position: relative; z-index: 1;
+  }
+
+  .final-actions {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+    width: 100%; max-width: 400px; justify-content: center;
+  }
+  .final-actions .btn { flex: 1; min-width: 112px; padding: 11px 14px; font-size: 0.84rem; }
+
+  .year-switcher {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px;
+  }
+  .year-pill {
+    padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8);
+    font-size: 0.75rem; font-weight: 700; cursor: pointer;
+  }
+  .year-pill.active { background: #fff; color: #06070c; border-color: #fff; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 28px;
+    transform: translate(-50%, 24px) scale(0.94);
+    padding: 11px 20px; border-radius: 999px;
+    background: rgba(24,26,36,0.94); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 18px 44px -12px rgba(0,0,0,0.85);
+    font-size: 0.86rem; font-weight: 500; color: var(--text);
+    opacity: 0; pointer-events: none; z-index: 200;
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  @media (max-width: 780px) {
+    .preview-grid { grid-template-columns: repeat(2, 1fr); }
+    .nav-arrow { display: none; }
+  }
+  @media (max-width: 560px) {
+    .landing { padding: 26px 14px 60px; }
+    .panel { padding: 20px; border-radius: 22px; }
+    .input-row { flex-direction: column; }
+    .input-row .btn { width: 100%; }
+    .preview-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .story { padding: 12px 12px 16px; }
+    .avatar-wrap { width: 128px; height: 128px; }
+    .feature-poster { width: 132px; height: 188px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+</head>
+<body data-theme="intro">
+  <div class="bg">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+  </div>
+  <div class="hero-slideshow" id="heroSlideshow">
+    <div class="hero-slide-layer" id="heroSlideA"></div>
+    <div class="hero-slide-layer" id="heroSlideB"></div>
+    <div class="hero-slideshow-scrim"></div>
+  </div>
+  <div class="bg-grid"></div>
+  <div class="bg-grain"></div>
+
+  <div class="landing" id="landing">
+    <div class="landing-top">
+      <div class="eyebrow"><span class="dot"></span> AniList GraphQL API · Interactive Story</div>
+      <div class="now-showing-pill" id="nowShowingPill">🎞️ Banner: <strong id="nowShowingTitle">Frieren: Beyond Journey's End</strong></div>
+    </div>
+
+    <header class="hero-header">
+      <h1>Your Year in Anime,<br><span class="serif-accent">Wrapped.</span></h1>
+      <p class="subtitle">
+        Enter any public AniList username for an animated, music-inspired recap with your peak binge month, hot takes, anime persona, and a collectible share card.
+      </p>
+    </header>
+
+    <section class="panel">
+      <div class="field-label">
+        <span>AniList Username</span>
+        <span class="hint">Public profiles only · No login required</span>
+      </div>
+      <div class="input-row">
+        <input type="text" id="usernameInput" placeholder="e.g. Josh" autocomplete="off" spellcheck="false" />
+        <button id="fetchBtn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Play Wrapped
+        </button>
+      </div>
+
+      <div class="quick-bar">
+        <div class="quick-pills">
+          <span class="quick-label">Try:</span>
+          <button type="button" class="chip" data-user="Josh">Josh</button>
+          <button type="button" class="chip" data-user="AniList">AniList</button>
+          <button type="button" class="chip demo-chip" id="demoBtn">✦ Preview Sample Wrapped</button>
+        </div>
+      </div>
+
+      <div class="status" id="status"></div>
+    </section>
+
+    <div class="preview-grid">
+      <div class="preview-card">
+        <div class="preview-icon">📅</div>
+        <div class="preview-title">Peak Binge Month</div>
+        <div class="preview-desc">See which month you finished the most shows and your full-year rhythm.</div>
+      </div>
+      <div class="preview-card">
+        <div class="preview-icon">🔥</div>
+        <div class="preview-title">Hot Takes &amp; Top 5</div>
+        <div class="preview-desc">Your highest-rated hall of fame and where you disagreed with the crowd.</div>
+      </div>
+      <div class="preview-card">
+        <div class="preview-icon">✨</div>
+        <div class="preview-title">Anime Persona</div>
+        <div class="preview-desc">A custom archetype &amp; aura badge built from your genres, studios, and pacing.</div>
+      </div>
+      <div class="preview-card">
+        <div class="preview-icon">🎴</div>
+        <div class="preview-title">Shareable Poster</div>
+        <div class="preview-desc">Export a collectible summary card with your top cover art as a PNG.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="story" id="story" hidden>
+    <div class="story-backdrop" id="storyBackdrop"></div>
+    <div class="story-backdrop-scrim"></div>
+
+    <div class="story-hud">
+      <div class="story-progress" id="storyProgress"></div>
+      <div class="story-topbar">
+        <div class="story-user-pill" id="storyUserPill">
+          <img id="hudAvatar" src="" alt="" />
+          <span id="hudName">User</span>
+          <span class="story-year-tag" id="hudYear">2026</span>
+        </div>
+        <div class="story-controls">
+          <button class="hud-btn" id="soundToggle" aria-label="Toggle sound">🔊 Sound</button>
+          <button class="hud-btn" id="playPauseBtn" aria-label="Pause or resume story">⏸ Pause</button>
+          <button class="hud-btn icon-only" id="storyClose" aria-label="Close">×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="story-stage" id="storyStage">
+      <button class="nav-arrow prev" id="navPrev" aria-label="Previous slide">‹</button>
+      <div class="story-slides" id="storySlides"></div>
+      <button class="nav-arrow next" id="navNext" aria-label="Next slide">›</button>
+    </div>
+    <div class="story-banner-tag" id="storyBannerTag" hidden></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    const API_URL = 'https://graphql.anilist.co';
+    const SLIDE_DURATION_MS = 7500;
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    const landing        = document.getElementById('landing');
+    const usernameInput  = document.getElementById('usernameInput');
+    const fetchBtn       = document.getElementById('fetchBtn');
+    const demoBtn        = document.getElementById('demoBtn');
+    const statusEl       = document.getElementById('status');
+    const heroSlideshow  = document.getElementById('heroSlideshow');
+    const heroSlideA     = document.getElementById('heroSlideA');
+    const heroSlideB     = document.getElementById('heroSlideB');
+    const nowShowingTitle = document.getElementById('nowShowingTitle');
+    const storyEl        = document.getElementById('story');
+    const storyBackdrop  = document.getElementById('storyBackdrop');
+    const storyBannerTag = document.getElementById('storyBannerTag');
+    const storyProgress  = document.getElementById('storyProgress');
+    const storySlidesEl  = document.getElementById('storySlides');
+    const storyStage     = document.getElementById('storyStage');
+    const storyClose     = document.getElementById('storyClose');
+    const soundToggle    = document.getElementById('soundToggle');
+    const playPauseBtn   = document.getElementById('playPauseBtn');
+    const navPrev        = document.getElementById('navPrev');
+    const navNext        = document.getElementById('navNext');
+    const hudAvatar      = document.getElementById('hudAvatar');
+    const hudName        = document.getElementById('hudName');
+    const hudYear        = document.getElementById('hudYear');
+    const toastEl        = document.getElementById('toast');
+
+    const state = {
+      user: null,
+      entries: [],
+      years: [],
+      year: null,
+      data: null,
+      allTime: null,
+      slides: [],
+      index: 0,
+      paused: false,
+      soundOn: true,
+      autoTimer: null,
+      countTimer: null,
+      audioCtx: null,
+    };
+
+    // ---------------- Audio Synthesizer (Web Audio API) ----------------
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume().catch(() => {});
+      }
+      return state.audioCtx;
+    }
+
+    function playChime(type = 'step') {
+      if (!state.soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = type === 'reveal'
+        ? [261.63, 329.63, 392.00, 493.88, 659.25]
+        : type === 'persona'
+        ? [293.66, 369.99, 440.00, 554.37, 739.99]
+        : [523.25, 783.99];
+
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t0 = now + i * (type === 'step' ? 0.045 : 0.065);
+        osc.type = i === 0 && type !== 'step' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(type === 'step' ? 0.032 : 0.042, t0 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + (type === 'step' ? 0.28 : 0.65));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + (type === 'step' ? 0.3 : 0.68));
+      });
+    }
+
+    function fireConfetti(colors) {
+      if (typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 55,
+        spread: 72,
+        origin: { y: 0.62 },
+        colors: colors || ['#a855f7', '#ec4899', '#06b6d4', '#fbbf24'],
+        disableForReducedMotion: true,
+      });
+    }
+
+    // ---------------- Helpers ----------------
+    function escapeHtml(s) {
+      if (s == null) return '';
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function formatLabel(f) {
+      if (!f) return 'Other';
+      const map = { TV:'TV', TV_SHORT:'TV Short', MOVIE:'Movie', SPECIAL:'Special', OVA:'OVA', ONA:'ONA', MUSIC:'Music' };
+      return map[f] || f.replace(/_/g, ' ');
+    }
+    function formatNumber(n) { return Number(n || 0).toLocaleString('en-US'); }
+    function setStatus(t, type = '') { statusEl.textContent = t; statusEl.className = 'status' + (type ? ' ' + type : ''); }
+
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function countUp(el, target, duration = 1250) {
+      if (!el) return;
+      const wrap = el.closest('.hero-num-wrap');
+      const echo = wrap ? wrap.querySelector('.hero-num-echo') : null;
+      if (wrap) wrap.classList.remove('landed');
+      const start = performance.now();
+      const expoOut = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -9 * t));
+      function frame(now) {
+        if (!el.isConnected) return;
+        const p = Math.min(1, (now - start) / duration);
+        const val = Math.round(target * expoOut(p)).toLocaleString('en-US');
+        el.textContent = val;
+        if (echo) echo.textContent = val;
+        if (p < 1) requestAnimationFrame(frame);
+        else {
+          const finalStr = target.toLocaleString('en-US');
+          el.textContent = finalStr;
+          if (echo) echo.textContent = finalStr;
+          if (wrap) wrap.classList.add('landed');
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // ---------------- API ----------------
+    const QUERY = `
+      query ($username: String) {
+        User(name: $username) {
+          id
+          name
+          avatar { large }
+          bannerImage
+          createdAt
+        }
+        MediaListCollection(userName: $username, type: ANIME) {
+          lists {
+            entries {
+              status
+              score(format: POINT_100)
+              progress
+              repeat
+              completedAt { year month }
+              media {
+                id
+                title { english romaji }
+                bannerImage
+                coverImage { extraLarge large medium }
+                format
+                episodes
+                duration
+                meanScore
+                genres
+                studios(isMain: true) { nodes { name } }
+              }
+            }
+          }
+        }
+      }
+    `;
+
+    const TRENDING_QUERY = `
+      query {
+        Page(page: 1, perPage: 12) {
+          media(type: ANIME, sort: TRENDING_DESC, isAdult: false) {
+            id
+            title { english romaji }
+            bannerImage
+            coverImage { extraLarge }
+          }
+        }
+      }
+    `;
+
+    async function fetchUserData(username) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ query: QUERY, variables: { username } }),
+      });
+      if (res.status === 429) throw new Error('AniList is rate-limiting right now. Try again in a few seconds or preview the sample!');
+      if (!res.ok) throw new Error(`Request failed (HTTP ${res.status}).`);
+      const json = await res.json();
+      if (json.errors && json.errors.length) {
+        if (!json.data || !json.data.User) throw new Error('No public profile found for that username.');
+        throw new Error('AniList error: ' + json.errors.map((e) => e.message).join('; '));
+      }
+      if (!json.data || !json.data.User) throw new Error('No public profile found for that username.');
+      const user = json.data.User;
+      const entries = (json.data.MediaListCollection?.lists || []).flatMap((l) => l.entries || []);
+      return { user, entries };
+    }
+
+    // ---------------- Sample Demo Dataset ----------------
+    function makePosterSvg(title, c1, c2) {
+      const safe = escapeHtml(title).slice(0, 22);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="300" height="420" fill="url(#g)"/><circle cx="240" cy="70" r="90" fill="rgba(255,255,255,0.14)"/><circle cx="50" cy="360" r="110" fill="rgba(0,0,0,0.22)"/><text x="24" y="365" fill="#fff" font-family="sans-serif" font-weight="800" font-size="22">${safe}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function makeBannerSvg(title, c1, c2) {
+      const safe = escapeHtml(title).slice(0, 32);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="1200" height="420" fill="url(#bg)"/><circle cx="980" cy="95" r="180" fill="rgba(255,255,255,0.14)"/><circle cx="210" cy="350" r="220" fill="rgba(0,0,0,0.25)"/><path d="M0 320 Q 320 220 640 310 T 1200 260 L 1200 420 L 0 420 Z" fill="rgba(0,0,0,0.28)"/><text x="72" y="340" fill="rgba(255,255,255,0.22)" font-family="sans-serif" font-weight="900" font-size="68">${safe}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // Landing page slideshow state
+    const heroSlides = [
+      { title: "Frieren: Beyond Journey's End", banner: makeBannerSvg("Frieren", "#4f46e5", "#06b6d4") },
+      { title: "Dandadan", banner: makeBannerSvg("Dandadan", "#ec4899", "#f97316") },
+      { title: "Cyberpunk: Edgerunners", banner: makeBannerSvg("Cyberpunk", "#eab308", "#db2777") },
+      { title: "Chainsaw Man", banner: makeBannerSvg("Chainsaw Man", "#dc2626", "#1f2937") },
+    ];
+    let heroIdx = 0;
+    let heroUsingA = true;
+    let heroTimer = null;
+
+    function renderHeroSlide(idx) {
+      const item = heroSlides[idx % heroSlides.length];
+      if (!item) return;
+      if (heroUsingA) {
+        heroSlideB.style.backgroundImage = `url("${item.banner}")`;
+        heroSlideB.classList.add('active');
+        heroSlideA.classList.remove('active');
+      } else {
+        heroSlideA.style.backgroundImage = `url("${item.banner}")`;
+        heroSlideA.classList.add('active');
+        heroSlideB.classList.remove('active');
+      }
+      heroUsingA = !heroUsingA;
+      if (nowShowingTitle) nowShowingTitle.textContent = item.title;
+    }
+
+    function startHeroSlideshow() {
+      heroSlideA.style.backgroundImage = `url("${heroSlides[0].banner}")`;
+      heroSlideA.classList.add('active');
+      if (nowShowingTitle) nowShowingTitle.textContent = heroSlides[0].title;
+      clearInterval(heroTimer);
+      heroTimer = setInterval(() => {
+        if (!landing.classList.contains('hide')) {
+          heroIdx = (heroIdx + 1) % heroSlides.length;
+          renderHeroSlide(heroIdx);
+        }
+      }, 5500);
+    }
+
+    async function loadTrendingBanners() {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ query: TRENDING_QUERY }),
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const items = (json?.data?.Page?.media || [])
+          .filter((m) => m.bannerImage)
+          .map((m) => ({
+            title: m.title?.english || m.title?.romaji || 'Trending Anime',
+            banner: m.bannerImage,
+          }));
+        if (items.length >= 2) {
+          heroSlides.splice(0, heroSlides.length, ...items);
+          heroIdx = 0;
+          renderHeroSlide(0);
+        }
+      } catch (_) {
+        // Keep fallback SVG banners silently
+      }
+    }
+
+    function getDemoPayload() {
+      const y = new Date().getFullYear();
+      const avatar = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs><rect width="200" height="200" fill="url(#a)"/><text x="100" y="118" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="900" font-size="78">S</text></svg>`)}`;
+      const sampleShows = [
+        ['Frieren: Beyond Journey\'s End', 96, 28, 24, 91, 'TV', ['Adventure','Drama','Fantasy'], 'Madhouse', 3, '#6366f1', '#06b6d4'],
+        ['Dandadan', 92, 12, 24, 84, 'TV', ['Action','Comedy','Sci-Fi'], 'Science SARU', 10, '#ec4899', '#f97316'],
+        ['Delicious in Dungeon', 90, 24, 24, 85, 'TV', ['Adventure','Comedy','Fantasy'], 'Trigger', 6, '#22c55e', '#0ea5e9'],
+        ['Look Back', 94, 1, 58, 86, 'MOVIE', ['Drama','Slice of Life'], 'Studio Durian', 10, '#fbbf24', '#ef4444'],
+        ['Apothecary Diaries', 89, 24, 24, 88, 'TV', ['Drama','Mystery'], 'OLM', 4, '#a855f7', '#ec4899'],
+        ['Orb: On the Movements of the Earth', 88, 25, 24, 84, 'TV', ['Drama','Historical'], 'Madhouse', 10, '#3b82f6', '#1e1b4b'],
+        ['Chainsaw Man', 85, 12, 24, 84, 'TV', ['Action','Horror'], 'MAPPA', 10, '#ef4444', '#7f1d1d'],
+        ['Bocchi the Rock!', 91, 12, 24, 87, 'TV', ['Comedy','Music'], 'CloverWorks', 8, '#f472b6', '#a855f7'],
+        ['Mob Psycho 100 III', 87, 12, 24, 86, 'TV', ['Action','Comedy','Supernatural'], 'Bones', 2, '#06b6d4', '#8b5cf6'],
+        ['Odd Taxi', 93, 13, 24, 86, 'TV', ['Drama','Mystery'], 'OLM', 10, '#f59e0b', '#111827'],
+        ['Cyberpunk: Edgerunners', 86, 10, 25, 85, 'ONA', ['Action','Sci-Fi'], 'Trigger', 7, '#eab308', '#ec4899'],
+        ['Monogatari Series: Off & Monster', 72, 14, 24, 84, 'ONA', ['Mystery','Supernatural'], 'Shaft', 11, '#8b5cf6', '#312e81'],
+      ];
+      const entries = sampleShows.map(([title, score, eps, dur, meanScore, format, genres, studio, month, c1, c2], idx) => {
+        const poster = makePosterSvg(title, c1, c2);
+        return {
+          status: 'COMPLETED',
+          score,
+          progress: eps,
+          repeat: 0,
+          completedAt: { year: y, month },
+          media: {
+            id: 9000 + idx,
+            title: { english: title, romaji: title },
+            bannerImage: makeBannerSvg(title, c1, c2),
+            coverImage: { extraLarge: poster, large: poster, medium: poster },
+            format,
+            episodes: eps,
+            duration: dur,
+            meanScore,
+            genres,
+            studios: { nodes: [{ name: studio }] },
+          },
+        };
+      });
+      return {
+        user: { id: 1, name: 'Sora (Sample)', avatar: { large: avatar }, createdAt: 1583020800 },
+        entries,
+      };
+    }
+
+    // ---------------- Aggregation & Persona ----------------
+    function aggregate(entries, year) {
+      const completed = entries.filter(
+        (e) => e.status === 'COMPLETED' && e.completedAt && e.completedAt.year === year
+      );
+      const showsCompleted = completed.length;
+
+      let totalEpisodes = 0;
+      let totalMinutes = 0;
+      let scoredCount = 0;
+      let scoreSum = 0;
+      const monthCounts = Array(12).fill(0);
+      const genreCounts = {};
+      const studioCounts = {};
+      const formatCounts = {};
+      const scoredShows = [];
+      const monthShows = Array.from({ length: 12 }, () => []);
+      const genreShows = {};
+      const studioShows = {};
+      const allBanners = [];
+      let longest = null;
+      let hotTake = null;
+
+      completed.forEach((e) => {
+        const eps = e.media?.episodes ?? 0;
+        const dur = e.media?.duration ?? 24;
+        const progress = e.progress || eps;
+        totalEpisodes += progress;
+        totalMinutes += progress * dur;
+
+        if (e.completedAt?.month >= 1 && e.completedAt?.month <= 12) {
+          monthCounts[e.completedAt.month - 1]++;
+        }
+
+        const title = e.media?.title?.english || e.media?.title?.romaji || 'Unknown';
+        const cover = e.media?.coverImage?.extraLarge || e.media?.coverImage?.large || e.media?.coverImage?.medium || '';
+        const banner = e.media?.bannerImage || cover;
+        const hasRealBanner = Boolean(e.media?.bannerImage);
+        const studio = e.media?.studios?.nodes?.[0]?.name || '';
+        const format = e.media?.format || 'UNKNOWN';
+        const showRef = { title, banner, cover, score: e.score || 0, hasRealBanner };
+
+        if (banner) allBanners.push(showRef);
+        if (e.completedAt?.month >= 1 && e.completedAt?.month <= 12) {
+          monthShows[e.completedAt.month - 1].push(showRef);
+        }
+
+        if (e.score && e.score > 0) {
+          scoredCount++;
+          scoreSum += e.score;
+          scoredShows.push({
+            score: e.score,
+            meanScore: e.media?.meanScore || null,
+            title,
+            cover,
+            banner,
+            studio,
+            format,
+            id: e.media?.id,
+          });
+          if (e.media?.meanScore) {
+            const diff = e.score - e.media.meanScore;
+            if (!hotTake || Math.abs(diff) > Math.abs(hotTake.diff)) {
+              hotTake = { title, userScore: e.score, communityScore: e.media.meanScore, diff, banner, cover };
+            }
+          }
+        }
+
+        (e.media?.genres || []).forEach((g) => {
+          if (g) {
+            genreCounts[g] = (genreCounts[g] || 0) + 1;
+            if (!genreShows[g]) genreShows[g] = [];
+            genreShows[g].push(showRef);
+          }
+        });
+        (e.media?.studios?.nodes || []).forEach((st) => {
+          if (st?.name) {
+            studioCounts[st.name] = (studioCounts[st.name] || 0) + 1;
+            if (!studioShows[st.name]) studioShows[st.name] = [];
+            studioShows[st.name].push(showRef);
+          }
+        });
+        formatCounts[format] = (formatCounts[format] || 0) + 1;
+
+        if (eps > 0 && (!longest || eps > longest.episodes)) {
+          longest = { episodes: eps, title, cover, banner, format, studio };
+        }
+      });
+
+      scoredShows.sort((a, b) => b.score - a.score);
+      const topRated = scoredShows[0] || null;
+      const top5 = scoredShows.slice(0, 5);
+
+      const totalHours = Math.round(totalMinutes / 60);
+      const totalDays = (totalMinutes / 60 / 24).toFixed(1);
+      const avgEpisodes = showsCompleted > 0 ? (totalEpisodes / showsCompleted).toFixed(1) : '0';
+      const meanScore = scoredCount > 0 ? Math.round(scoreSum / scoredCount) : null;
+
+      let peakMonthIdx = 0;
+      let peakMonthVal = 0;
+      monthCounts.forEach((v, idx) => {
+        if (v > peakMonthVal) { peakMonthVal = v; peakMonthIdx = idx; }
+      });
+
+      const topGenres = Object.entries(genreCounts)
+        .sort((a, b) => b[1] - a[1]).slice(0, 5)
+        .map(([name, count]) => ({
+          name, count,
+          pct: showsCompleted > 0 ? Math.round((count / showsCompleted) * 100) : 0,
+        }));
+
+      const topStudios = Object.entries(studioCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const formatBreakdown = Object.entries(formatCounts).sort((a, b) => b[1] - a[1]);
+
+      const pickBestBanner = (list) => {
+        if (!list || !list.length) return null;
+        return [...list].sort((a, b) => (b.hasRealBanner - a.hasRealBanner) || (b.score - a.score))[0];
+      };
+      const peakMonthShow = pickBestBanner(monthShows[peakMonthIdx]);
+      const topGenreShow = topGenres[0] ? pickBestBanner(genreShows[topGenres[0].name]) : null;
+      const topStudioShow = topStudios[0] ? pickBestBanner(studioShows[topStudios[0][0]]) : null;
+      const sortedBanners = [...allBanners].sort((a, b) => (b.hasRealBanner - a.hasRealBanner) || (b.score - a.score));
+
+      const persona = computePersona({
+        showsCompleted, totalHours, meanScore, topGenres, topStudios, peakMonthVal, longest
+      });
+
+      return {
+        showsCompleted, totalEpisodes, totalHours, totalDays, avgEpisodes,
+        meanScore, scoredCount, monthCounts, peakMonthIdx, peakMonthVal,
+        peakMonthShow, topGenreShow, topStudioShow, sortedBanners,
+        topRated, top5, hotTake, topGenres, topStudios, formatBreakdown, longest, persona,
+      };
+    }
+
+    function computePersona(d) {
+      const topG = d.topGenres[0]?.name || 'Anime';
+      const topS = d.topStudios[0]?.[0] || '';
+      if (d.totalHours >= 180) {
+        return {
+          emoji: '🚀',
+          title: 'The Marathon Architect',
+          desc: `You treated ${d.totalHours} hours of anime like a full-time quest—and barely blinked.`,
+          traits: [`${d.showsCompleted} Completed`, `${topG} Core`, 'High Endurance'],
+        };
+      }
+      if (d.meanScore !== null && d.meanScore <= 62) {
+        return {
+          emoji: '🗡️',
+          title: 'The Sharp-Eyed Critic',
+          desc: `With a ${d.meanScore}/100 average, a high score from you is earned, never handed out.`,
+          traits: [`Avg ${d.meanScore}/100`, 'No Free Passes', `${topG} Fan`],
+        };
+      }
+      if (d.meanScore !== null && d.meanScore >= 82) {
+        return {
+          emoji: '🌟',
+          title: 'The Pure Enthusiast',
+          desc: `You came for great stories and found plenty to love—averaging ${d.meanScore}/100 across the year.`,
+          traits: [`Avg ${d.meanScore}/100`, `${topG} Lover`, 'Good Vibes'],
+        };
+      }
+      if (topS && (d.topStudios[0]?.[1] || 0) >= 3) {
+        return {
+          emoji: '🎬',
+          title: 'The Sakuga Loyalist',
+          desc: `${topS} had a lock on your watchlist this year, anchoring your taste in craft and style.`,
+          traits: [`${topS} Regular`, `${topG} Focus`, `${d.showsCompleted} Shows`],
+        };
+      }
+      return {
+        emoji: '🧭',
+        title: 'The Genre Nomad',
+        desc: `Led by ${topG}, you balanced crisp pacing with curated picks all year long.`,
+        traits: [`${topG} Lead`, `${d.showsCompleted} Completed`, 'Curated Taste'],
+      };
+    }
+
+    function allTimeStats(entries) {
+      const counts = {};
+      entries.forEach((e) => { counts[e.status] = (counts[e.status] || 0) + 1; });
+      return {
+        total: entries.length,
+        completed: counts.COMPLETED || 0,
+        watching: counts.CURRENT || 0,
+        dropped: counts.DROPPED || 0,
+        planning: counts.PLANNING || 0,
+      };
+    }
+
+    // ---------------- Slide Builders ----------------
+    function buildSlides(data, user, year) {
+      const slides = [];
+      const avatarSrc = user?.avatar?.large || '';
+      const joinYear = user?.createdAt ? new Date(user.createdAt * 1000).getFullYear() : null;
+      const perMonth = data.showsCompleted > 0 ? (data.showsCompleted / 12).toFixed(1) : '0';
+      const tokyoFlights = Math.max(1, Math.round(data.totalHours / 13));
+      const at = state.allTime || {};
+
+      const fallbackShow = data.topRated || data.sortedBanners[0] || null;
+      const altShow1 = data.sortedBanners[1] || fallbackShow;
+      const altShow2 = data.sortedBanners[2] || fallbackShow;
+
+      // 1. INTRO
+      slides.push({
+        theme: 'intro',
+        backdrop: user?.bannerImage || fallbackShow?.banner || '',
+        backdropTitle: user?.bannerImage ? `${user.name}'s Profile Banner` : (fallbackShow?.title || ''),
+        sound: 'reveal',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="wrapped-mark">AniList</div></div>
+            <div class="anim-pop" style="--d:0.12s"><h2 class="wrapped-title">Wrapped</h2></div>
+            <div class="anim" style="--d:0.35s"><div class="wrapped-year">${year}</div></div>
+            ${avatarSrc ? `
+            <div class="anim-pop" style="--d:0.5s">
+              <div class="avatar-wrap"><img class="wrapped-avatar" src="${escapeHtml(avatarSrc)}" alt=""></div>
+            </div>` : ''}
+            <div class="anim" style="--d:0.75s"><div class="wrapped-user">${escapeHtml(user?.name || '')}</div></div>
+            <div class="anim" style="--d:0.9s">
+              <div class="stat-pill-row">
+                ${joinYear ? `<span class="stat-pill">Member since <strong>${joinYear}</strong></span>` : ''}
+                <span class="stat-pill"><strong>${formatNumber(at.total || 0)}</strong> list entries</span>
+              </div>
+            </div>
+            <div class="anim" style="--d:1.25s"><div class="wrapped-hint">Tap right to advance · Hold to pause</div></div>
+          </div>
+        `
+      });
+
+      // 2. SHOWS COMPLETED
+      slides.push({
+        theme: 'shows',
+        backdrop: altShow1?.banner || '',
+        backdropTitle: altShow1?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Completionist Run</div></div>
+            <div class="anim" style="--d:0.1s"><div class="lead">You finished</div></div>
+            <div class="anim-pop" style="--d:0.18s">
+              <div class="num-stage">
+                <div class="num-halo"></div>
+                <div class="hero-num-wrap">
+                  <span class="hero-num-echo" aria-hidden="true">0</span>
+                  <div class="hero-num" data-count="${data.showsCompleted}">0</div>
+                </div>
+                <div class="num-sticker">${perMonth} shows / mo</div>
+              </div>
+            </div>
+            <div class="anim" style="--d:0.42s"><div class="hero-unit">anime this year</div></div>
+            <div class="anim" style="--d:0.65s">
+              <div class="stat-pill-row">
+                <span class="stat-pill"><strong>${formatNumber(data.totalEpisodes)}</strong> episodes</span>
+                <span class="stat-pill"><strong>${formatNumber(at.watching || 0)}</strong> watching now</span>
+              </div>
+            </div>
+          </div>
+        `
+      });
+
+      // 3. HOURS & EPISODES
+      const eqBarsHtml = Array.from({ length: 14 }, (_, i) =>
+        `<span class="eq-bar" style="--eqd:${(i * 0.09).toFixed(2)}s"></span>`
+      ).join('');
+      slides.push({
+        theme: 'hours',
+        backdrop: altShow2?.banner || '',
+        backdropTitle: altShow2?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Watch Time</div></div>
+            <div class="anim" style="--d:0.1s"><div class="lead">Across ${formatNumber(data.totalEpisodes)} episodes, you spent</div></div>
+            <div class="anim-pop" style="--d:0.18s">
+              <div class="num-stage">
+                <div class="hero-num-wrap">
+                  <span class="hero-num-echo" aria-hidden="true">0</span>
+                  <div class="hero-num" data-count="${data.totalHours}">0</div>
+                </div>
+                <div class="eq-bars">${eqBarsHtml}</div>
+                <div class="num-sticker">${data.totalDays} full days</div>
+              </div>
+            </div>
+            <div class="anim" style="--d:0.45s"><div class="hero-unit">hours locked in</div></div>
+            ${data.totalHours > 0 ? `
+            <div class="anim" style="--d:0.65s">
+              <div class="subline">Enough for roughly <strong>${tokyoFlights}</strong> non-stop flights to Tokyo.</div>
+            </div>` : ''}
+          </div>
+        `
+      });
+
+      // 4. MONTHLY RHYTHM
+      const maxM = Math.max(1, ...data.monthCounts);
+      const monthBars = data.monthCounts.map((val, i) => {
+        const h = val === 0 ? 5 : Math.max(14, Math.round((val / maxM) * 100));
+        const isPeak = val > 0 && i === data.peakMonthIdx;
+        return `
+          <div class="month-col ${isPeak ? 'is-peak' : ''}">
+            <div class="month-bar ${isPeak ? 'peak' : ''}" style="height:${h}%;--d:${0.15 + i * 0.04}s">
+              ${val > 0 ? `<span class="month-val">${val}</span>` : ''}
+            </div>
+            <span class="month-lbl">${MONTHS[i]}</span>
+          </div>
+        `;
+      }).join('');
+
+      slides.push({
+        theme: 'monthly',
+        backdrop: data.peakMonthShow?.banner || fallbackShow?.banner || '',
+        backdropTitle: data.peakMonthShow?.title || fallbackShow?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Your Yearly Rhythm</div></div>
+            <div class="anim-pop" style="--d:0.12s">
+              <div class="big-word">${data.peakMonthVal > 0 ? MONTHS[data.peakMonthIdx] : 'Steady'}</div>
+            </div>
+            <div class="anim" style="--d:0.28s">
+              <div class="lead">${data.peakMonthVal > 0 ? `was your peak binge month (${data.peakMonthVal} finished)` : 'Monthly completion dates weren\'t logged'}</div>
+            </div>
+            <div class="month-chart">${monthBars}</div>
+          </div>
+        `
+      });
+
+      // 5. SCORE & HOT TAKE
+      let criticLine = 'You call it exactly like you see it.';
+      if (data.meanScore !== null) {
+        if (data.meanScore >= 80) criticLine = 'Generous & joyful—you know how to pick winners.';
+        else if (data.meanScore <= 60) criticLine = 'Tough critic—a 90+ from you is rare air.';
+      }
+      const ht = data.hotTake;
+      const scoreOffset = data.meanScore !== null ? (565.48 * (1 - Math.min(100, Math.max(0, data.meanScore)) / 100)).toFixed(2) : 565.48;
+      slides.push({
+        theme: 'score',
+        backdrop: ht?.banner || fallbackShow?.banner || '',
+        backdropTitle: ht?.title || fallbackShow?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Taste &amp; Hot Takes</div></div>
+            ${data.meanScore !== null ? `
+            <div class="anim" style="--d:0.1s"><div class="lead">Your mean score</div></div>
+            <div class="anim-pop" style="--d:0.18s">
+              <div class="score-gauge" style="--ring-offset:${scoreOffset}">
+                <svg class="score-ring-svg" viewBox="0 0 200 200">
+                  <defs>
+                    <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fb923c" />
+                      <stop offset="50%" stop-color="#f43f5e" />
+                      <stop offset="100%" stop-color="#a855f7" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="score-ring-bg" cx="100" cy="100" r="90"></circle>
+                  <circle class="score-ring-fill" cx="100" cy="100" r="90"></circle>
+                </svg>
+                <div class="hero-num-wrap">
+                  <span class="hero-num-echo" aria-hidden="true" style="font-size:clamp(3.8rem,16vw,5.4rem)">0</span>
+                  <div class="hero-num" data-count="${data.meanScore}" style="font-size:clamp(3.8rem,16vw,5.4rem)">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="anim" style="--d:0.42s"><div class="subline">${escapeHtml(criticLine)}</div></div>
+            ` : `<div class="anim" style="--d:0.25s"><div class="subline">You didn't rate any shows this year.</div></div>`}
+            ${ht ? `
+            <div class="anim" style="--d:0.65s;width:100%;display:flex;justify-content:center">
+              <div class="hottake-box">
+                <div class="hottake-kicker">🔥 Biggest Hot Take</div>
+                <div class="hottake-title">${escapeHtml(ht.title)}</div>
+                <div class="hottake-diff">You gave it <strong>${ht.userScore}</strong> vs AniList's <strong>${ht.communityScore}</strong> (${ht.diff > 0 ? '+' : ''}${ht.diff} pts)</div>
+              </div>
+            </div>` : ''}
+          </div>
+        `
+      });
+
+      // 6. TOP RATED #1
+      const tr = data.topRated;
+      slides.push({
+        theme: 'topshow',
+        backdrop: tr?.banner || tr?.cover || '',
+        backdropTitle: tr?.title || '',
+        confetti: ['#fbbf24', '#f97316', '#ffffff'],
+        sound: 'reveal',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Crown Jewel · #1 Rated</div></div>
+            ${tr ? `
+            <div class="anim-pop" style="--d:0.15s">
+              <div class="feature-poster-wrap">
+                <img class="feature-poster" src="${escapeHtml(tr.cover)}" alt="" crossorigin="anonymous">
+                <div class="feature-badge">${tr.score} / 100</div>
+              </div>
+            </div>
+            <div class="anim" style="--d:0.4s"><div class="feature-title">${escapeHtml(tr.title)}</div></div>
+            <div class="anim" style="--d:0.55s">
+              <div class="feature-meta">${escapeHtml([formatLabel(tr.format), tr.studio, tr.meanScore ? `Community ${tr.meanScore}` : ''].filter(Boolean).join(' · '))}</div>
+            </div>
+            ` : `<div class="anim" style="--d:0.3s"><div class="subline">No scored shows this year</div></div>`}
+          </div>
+        `
+      });
+
+      // 7. TOP 5 HALL OF FAME
+      const top5Rows = data.top5.map((s, i) => `
+        <div class="top5-item" style="--d:${0.18 + i * 0.09}s">
+          <div class="top5-rank">#${i + 1}</div>
+          <img class="top5-cover" src="${escapeHtml(s.cover)}" alt="" crossorigin="anonymous">
+          <div class="top5-info">
+            <div class="top5-title">${escapeHtml(s.title)}</div>
+            <div class="top5-sub">${escapeHtml([formatLabel(s.format), s.studio].filter(Boolean).join(' · '))}</div>
+          </div>
+          <div class="top5-score">${s.score}</div>
+        </div>
+      `).join('');
+
+      slides.push({
+        theme: 'top5',
+        backdrop: data.top5[0]?.banner || data.top5[0]?.cover || '',
+        backdropTitle: data.top5[0]?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Your Top 5 of ${year}</div></div>
+            <div class="top5-list">${top5Rows || '<div class="subline">No scored shows to rank</div>'}</div>
+          </div>
+        `
+      });
+
+      // 8. TOP GENRES
+      const topG = data.topGenres.slice(0, 5);
+      const maxG = topG.length ? topG[0].count : 1;
+      const genreRows = topG.map((g, i) => `
+        <div class="ranked-row" style="--d:${0.25 + i * 0.09}s">
+          <div class="ranked-head">
+            <span class="ranked-name">${escapeHtml(g.name)}</span>
+            <span class="ranked-value">${g.count} shows · ${g.pct}%</span>
+          </div>
+          <div class="ranked-track"><div class="ranked-fill" style="--w:${(g.count / maxG) * 100}%"></div></div>
+        </div>
+      `).join('');
+
+      slides.push({
+        theme: 'genres',
+        backdrop: data.topGenreShow?.banner || fallbackShow?.banner || '',
+        backdropTitle: data.topGenreShow?.title || fallbackShow?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Top Genres</div></div>
+            <div class="anim-pop" style="--d:0.1s">${topG[0] ? `<div class="big-word">${escapeHtml(topG[0].name)}</div>` : ''}</div>
+            <div class="ranked">${genreRows || '<div class="subline">No genre data</div>'}</div>
+          </div>
+        `
+      });
+
+      // 9. TOP STUDIOS
+      const topS = data.topStudios;
+      const maxS = topS.length ? topS[0][1] : 1;
+      const studioRows = topS.map((s, i) => `
+        <div class="ranked-row" style="--d:${0.25 + i * 0.1}s">
+          <div class="ranked-head">
+            <span class="ranked-name">${escapeHtml(s[0])}</span>
+            <span class="ranked-value">${s[1]} show${s[1] === 1 ? '' : 's'}</span>
+          </div>
+          <div class="ranked-track"><div class="ranked-fill" style="--w:${(s[1] / maxS) * 100}%"></div></div>
+        </div>
+      `).join('');
+
+      slides.push({
+        theme: 'studios',
+        backdrop: data.topStudioShow?.banner || fallbackShow?.banner || '',
+        backdropTitle: data.topStudioShow?.title || fallbackShow?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Favorite Studios</div></div>
+            <div class="anim-pop" style="--d:0.1s">${topS[0] ? `<div class="big-word">${escapeHtml(topS[0][0])}</div>` : ''}</div>
+            <div class="ranked">${studioRows || '<div class="subline">No studio data</div>'}</div>
+          </div>
+        `
+      });
+
+      // 10. LONGEST COMMITMENT & FORMATS
+      const lg = data.longest;
+      const maxFormat = data.formatBreakdown.length ? data.formatBreakdown[0][1] : 1;
+      const formatRows = data.formatBreakdown.slice(0, 4).map(([f, c], i) => `
+        <div class="format-row" style="--d:${0.45 + i * 0.08}s">
+          <span class="format-name">${escapeHtml(formatLabel(f))}</span>
+          <div class="format-track"><div class="format-fill" style="--w:${(c / maxFormat) * 100}%"></div></div>
+          <span class="format-count">${c}</span>
+        </div>
+      `).join('');
+
+      slides.push({
+        theme: 'longest',
+        backdrop: lg?.banner || lg?.cover || '',
+        backdropTitle: lg?.title || '',
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Longest Ride &amp; Formats</div></div>
+            ${lg ? `
+            <div class="anim" style="--d:0.12s"><div class="feature-title" style="font-size:1.3rem">${escapeHtml(lg.title)}</div></div>
+            <div class="anim" style="--d:0.22s"><div class="lead"><strong>${lg.episodes} episodes</strong> — your longest finished series</div></div>
+            ` : ''}
+            <div class="format-list">${formatRows || '<div class="subline">No format data</div>'}</div>
+          </div>
+        `
+      });
+
+      // 11. ANIME PERSONA
+      const p = data.persona;
+      slides.push({
+        theme: 'persona',
+        backdrop: fallbackShow?.banner || '',
+        backdropTitle: fallbackShow?.title || '',
+        sound: 'persona',
+        confetti: ['#c084fc', '#f472b6', '#22d3ee'],
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s"><div class="eyebrow-slide">Your ${year} Anime Aura</div></div>
+            <div class="anim-pop" style="--d:0.15s;width:100%;display:flex;justify-content:center">
+              <div class="persona-card">
+                <div class="persona-orb">${p.emoji}</div>
+                <div class="persona-name">${escapeHtml(p.title)}</div>
+                <div class="persona-desc">${escapeHtml(p.desc)}</div>
+                <div class="persona-traits">
+                  ${p.traits.map((t) => `<span class="trait-pill">${escapeHtml(t)}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      });
+
+      // 12. FINAL SHARE CARD
+      const topGStr = data.topGenres.slice(0, 2).map((x) => x.name).join(' · ') || '—';
+      const topSStr = data.topStudios[0]?.[0] || '—';
+      const top3Posters = data.top5.slice(0, 3);
+      const yearPills = state.years.slice(0, 5).map((y) =>
+        `<button type="button" class="year-pill ${y === year ? 'active' : ''}" data-switch-year="${y}">${y}</button>`
+      ).join('');
+
+      slides.push({
+        theme: 'final',
+        backdrop: user?.bannerImage || fallbackShow?.banner || '',
+        confetti: ['#a855f7', '#ec4899', '#06b6d4', '#fbbf24'],
+        html: `
+          <div class="slide-inner">
+            <div class="anim" style="--d:0s;width:100%;display:flex;justify-content:center">
+              <div class="final-card" id="finalCard">
+                <div class="fc-header">
+                  <div class="fc-profile">
+                    ${avatarSrc ? `<img class="fc-avatar" src="${escapeHtml(avatarSrc)}" alt="" crossorigin="anonymous">` : ''}
+                    <div style="min-width:0">
+                      <div class="fc-name">${escapeHtml(user?.name || '')}</div>
+                      <div class="fc-year">AniList Wrapped · ${year}</div>
+                    </div>
+                  </div>
+                  <div class="fc-persona-tag">${escapeHtml(p.emoji)} ${escapeHtml(p.title.replace(/^The\s+/, ''))}</div>
+                </div>
+
+                ${top3Posters.length ? `
+                <div class="fc-posters">
+                  ${top3Posters.map((s, idx) => `
+                    <div class="fc-poster-slot">
+                      <img src="${escapeHtml(s.cover)}" alt="" crossorigin="anonymous">
+                      <div class="fc-poster-num">${idx + 1}</div>
+                    </div>
+                  `).join('')}
+                </div>` : ''}
+
+                <div class="fc-hero">
+                  <div class="fc-stat">
+                    <div class="fc-stat-num a1">${formatNumber(data.showsCompleted)}</div>
+                    <div class="fc-stat-label">Shows</div>
+                  </div>
+                  <div class="fc-stat">
+                    <div class="fc-stat-num a2">${formatNumber(data.totalHours)}</div>
+                    <div class="fc-stat-label">Hours</div>
+                  </div>
+                  <div class="fc-stat">
+                    <div class="fc-stat-num a3">${data.meanScore !== null ? data.meanScore : '—'}</div>
+                    <div class="fc-stat-label">Mean Score</div>
+                  </div>
+                </div>
+
+                <div class="fc-row"><span class="fc-label">Episodes</span><span class="fc-value">${formatNumber(data.totalEpisodes)}</span></div>
+                <div class="fc-row"><span class="fc-label">Peak Month</span><span class="fc-value">${data.peakMonthVal > 0 ? MONTHS[data.peakMonthIdx] + ' (' + data.peakMonthVal + ')' : '—'}</span></div>
+                <div class="fc-row"><span class="fc-label">Top Genres</span><span class="fc-value">${escapeHtml(topGStr)}</span></div>
+                <div class="fc-row"><span class="fc-label">Top Studio</span><span class="fc-value">${escapeHtml(topSStr)}</span></div>
+
+                <div class="fc-footer">
+                  <span>anilist.co</span>
+                  <span>All-time: ${formatNumber(at.completed || 0)} completed</span>
+                </div>
+              </div>
+            </div>
+
+            ${state.years.length > 1 ? `<div class="year-switcher">${yearPills}</div>` : ''}
+
+            <div class="anim" style="--d:0.25s;width:100%;display:flex;justify-content:center">
+              <div class="final-actions">
+                <button class="btn btn-primary" data-action="download">Save PNG</button>
+                <button class="btn btn-ghost" data-action="copy">Copy Summary</button>
+                <button class="btn btn-ghost" data-action="restart">New User</button>
+              </div>
+            </div>
+          </div>
+        `
+      });
+
+      return slides;
+    }
+
+    // ---------------- Story Engine ----------------
+    function mountStory(slideData) {
+      state.slides = slideData;
+      state.index = 0;
+      state.paused = false;
+      storyEl.classList.remove('paused');
+      playPauseBtn.textContent = '⏸ Pause';
+
+      hudAvatar.src = state.user?.avatar?.large || '';
+      hudName.textContent = state.user?.name || '';
+      hudYear.textContent = state.year;
+
+      storyProgress.innerHTML = slideData.map((_, i) =>
+        `<div class="progress-seg" data-index="${i}" style="--slide-dur:${SLIDE_DURATION_MS}ms"><div class="fill"></div></div>`
+      ).join('');
+
+      storySlidesEl.innerHTML = slideData.map((s, i) =>
+        `<div class="slide" data-theme="${s.theme}" data-index="${i}">${s.html}</div>`
+      ).join('');
+
+      storyProgress.querySelectorAll('.progress-seg').forEach((seg) => {
+        seg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activateSlide(Number(seg.dataset.index));
+        });
+      });
+
+      storyEl.hidden = false;
+      requestAnimationFrame(() => {
+        storyEl.classList.add('visible');
+        activateSlide(0);
+      });
+    }
+
+    function scheduleAutoAdvance() {
+      clearTimeout(state.autoTimer);
+      if (state.paused || state.index >= state.slides.length - 1) return;
+      state.autoTimer = setTimeout(() => nextSlide(), SLIDE_DURATION_MS);
+    }
+
+    function activateSlide(index) {
+      if (index < 0 || index >= state.slides.length) return;
+      clearTimeout(state.countTimer);
+      clearTimeout(state.autoTimer);
+
+      const slide = state.slides[index];
+      const slideEls = storySlidesEl.querySelectorAll('.slide');
+      slideEls.forEach((el, i) => el.classList.toggle('active', i === index));
+
+      // Reset progress bar animation cleanly
+      storyProgress.querySelectorAll('.progress-seg').forEach((seg, i) => {
+        seg.classList.remove('done', 'active');
+        void seg.offsetWidth;
+        if (i < index) seg.classList.add('done');
+        else if (i === index) seg.classList.add('active');
+      });
+
+      document.body.dataset.theme = slide.theme || 'intro';
+
+      if (slide.backdrop) {
+        storyBackdrop.style.backgroundImage = `url("${slide.backdrop}")`;
+        storyBackdrop.classList.add('show');
+      } else {
+        storyBackdrop.classList.remove('show');
+      }
+      if (slide.backdropTitle) {
+        storyBannerTag.textContent = `🎞️ ${slide.backdropTitle}`;
+        storyBannerTag.hidden = false;
+      } else {
+        storyBannerTag.hidden = true;
+      }
+
+      navPrev.hidden = index === 0;
+      navNext.hidden = index === state.slides.length - 1;
+
+      const target = slideEls[index];
+      const countEls = target.querySelectorAll('[data-count]');
+      countEls.forEach((el) => {
+        el.textContent = '0';
+        const wrap = el.closest('.hero-num-wrap');
+        if (wrap) {
+          wrap.classList.remove('landed');
+          const echo = wrap.querySelector('.hero-num-echo');
+          if (echo) echo.textContent = '0';
+        }
+      });
+
+      state.index = index;
+      playChime(slide.sound || 'step');
+      if (slide.confetti) setTimeout(() => { if (state.index === index) fireConfetti(slide.confetti); }, 280);
+
+      state.countTimer = setTimeout(() => {
+        if (state.index !== index) return;
+        countEls.forEach((el) => {
+          const t = parseInt(el.dataset.count, 10);
+          if (!isNaN(t)) countUp(el, t, 1400);
+        });
+      }, 280);
+
+      scheduleAutoAdvance();
+    }
+
+    function togglePause(forceState) {
+      state.paused = typeof forceState === 'boolean' ? forceState : !state.paused;
+      storyEl.classList.toggle('paused', state.paused);
+      playPauseBtn.textContent = state.paused ? '▶ Play' : '⏸ Pause';
+      if (state.paused) clearTimeout(state.autoTimer);
+      else scheduleAutoAdvance();
+    }
+
+    function nextSlide() {
+      if (state.index < state.slides.length - 1) activateSlide(state.index + 1);
+    }
+    function prevSlide() {
+      if (state.index > 0) activateSlide(state.index - 1);
+    }
+
+    function closeStory() {
+      clearTimeout(state.autoTimer);
+      clearTimeout(state.countTimer);
+      storyEl.classList.remove('visible');
+      setTimeout(() => {
+        storyEl.hidden = true;
+        storyBackdrop.classList.remove('show');
+        storyBannerTag.hidden = true;
+        heroSlideshow.classList.remove('hide');
+        landing.classList.remove('hide');
+        document.body.dataset.theme = 'intro';
+      }, 380);
+    }
+
+    // ---------------- Actions ----------------
+    async function downloadCard() {
+      if (typeof html2canvas !== 'function') { showToast('Export unavailable'); return; }
+      const card = document.getElementById('finalCard');
+      if (!card) return;
+      try {
+        showToast('Rendering PNG…');
+        const canvas = await html2canvas(card, {
+          backgroundColor: '#0d0e15', scale: 2, useCORS: true, allowTaint: false, logging: false,
+        });
+        const link = document.createElement('a');
+        const username = (state.user?.name || 'anilist').replace(/[^a-z0-9_-]/gi, '');
+        link.download = `anilist-wrapped-${username}-${state.year}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Card saved!');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not export card');
+      }
+    }
+
+    function copySummaryText() {
+      const d = state.data;
+      const topG = d.topGenres.slice(0, 2).map((g) => g.name).join(' & ') || 'Anime';
+      const txt = [
+        `🎬 ${state.user?.name}'s AniList Wrapped ${state.year}`,
+        `• ${d.showsCompleted} shows (${d.totalEpisodes} eps · ${d.totalHours} hrs)`,
+        d.meanScore !== null ? `• Mean score: ${d.meanScore}/100` : null,
+        d.topRated ? `• #1 Pick: ${d.topRated.title} (${d.topRated.score}/100)` : null,
+        `• Persona: ${d.persona.title} | Top Genre: ${topG}`,
+      ].filter(Boolean).join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Summary copied!')).catch(() => fallbackCopy(txt));
+      } else {
+        fallbackCopy(txt);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Summary copied!'); }
+      catch { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function switchYear(newYear) {
+      if (!state.years.includes(newYear) || newYear === state.year) return;
+      state.year = newYear;
+      state.data = aggregate(state.entries, newYear);
+      const slides = buildSlides(state.data, state.user, newYear);
+      mountStory(slides);
+      activateSlide(slides.length - 1);
+    }
+
+    // ---------------- Event Listeners ----------------
+    storyStage.addEventListener('click', (e) => {
+      const actionEl = e.target.closest('[data-action]');
+      if (actionEl) {
+        e.stopPropagation();
+        const act = actionEl.dataset.action;
+        if (act === 'download') downloadCard();
+        else if (act === 'copy') copySummaryText();
+        else if (act === 'restart') closeStory();
+        return;
+      }
+      const yearBtn = e.target.closest('[data-switch-year]');
+      if (yearBtn) {
+        e.stopPropagation();
+        switchYear(Number(yearBtn.dataset.switchYear));
+        return;
+      }
+      if (e.target.closest('button, a, select, input, textarea')) return;
+
+      const rect = storyStage.getBoundingClientRect();
+      const pct = (e.clientX - rect.left) / rect.width;
+      if (pct < 0.28) prevSlide();
+      else nextSlide();
+    });
+
+    navPrev.addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
+    navNext.addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
+    storyClose.addEventListener('click', (e) => { e.stopPropagation(); closeStory(); });
+    playPauseBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePause(); });
+    soundToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.soundOn = !state.soundOn;
+      soundToggle.textContent = state.soundOn ? '🔊 Sound' : '🔇 Muted';
+      if (state.soundOn) playChime('step');
+    });
+
+    let touchStartX = 0, touchStartY = 0;
+    storyStage.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    storyStage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) nextSlide(); else prevSlide();
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (storyEl.hidden) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+      else if (e.key === 'Escape') { closeStory(); }
+    });
+
+    // ---------------- Launch Flows ----------------
+    function startStoryWithPayload({ user, entries }) {
+      const yearsSet = new Set();
+      entries.forEach((e) => {
+        if (e.status === 'COMPLETED' && e.completedAt?.year) yearsSet.add(e.completedAt.year);
+      });
+      const years = Array.from(yearsSet).sort((a, b) => b - a);
+      if (years.length === 0) {
+        setStatus(`${user.name}'s public list has no completed anime with dates.`, 'error');
+        return false;
+      }
+      const currentYear = new Date().getFullYear();
+      const year = years.includes(currentYear) ? currentYear : years[0];
+
+      state.user = user;
+      state.entries = entries;
+      state.years = years;
+      state.year = year;
+      state.data = aggregate(entries, year);
+      state.allTime = allTimeStats(entries);
+
+      setStatus(`Loaded ${user.name}'s list — ${entries.length} entries.`, 'success');
+      const slides = buildSlides(state.data, user, year);
+      landing.classList.add('hide');
+      heroSlideshow.classList.add('hide');
+      setTimeout(() => mountStory(slides), 300);
+      return true;
+    }
+
+    async function generate() {
+      const username = usernameInput.value.trim();
+      if (!username) { setStatus('Please enter an AniList username.', 'error'); return; }
+      ensureAudio();
+      fetchBtn.disabled = true;
+      setStatus('Fetching AniList profile…');
+      try {
+        const payload = await fetchUserData(username);
+        startStoryWithPayload(payload);
+      } catch (err) {
+        console.error(err);
+        setStatus(err.message, 'error');
+      } finally {
+        fetchBtn.disabled = false;
+      }
+    }
+
+    fetchBtn.addEventListener('click', generate);
+    usernameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); generate(); }
+    });
+
+    document.querySelectorAll('.chip[data-user]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        usernameInput.value = btn.dataset.user;
+        generate();
+      });
+    });
+
+    demoBtn.addEventListener('click', () => {
+      ensureAudio();
+      startStoryWithPayload(getDemoPayload());
+    });
+
+    startHeroSlideshow();
+    loadTrendingBanners();
+    usernameInput.focus();
+  </script>
+</body>
+</html>
